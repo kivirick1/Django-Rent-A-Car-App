@@ -1,0 +1,310 @@
+{% extends 'siteadmin/base.html' %}
+
+{% block title %}Dashboard - Yönetici Paneli{% endblock %}
+{% block admin_title %}Dashboard{% endblock %}
+
+{% block admin_content %}
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-start-danger shadow h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs fw-bold text-danger text-uppercase mb-1">Toplam Araç</div>
+                        <div class="h4 mb-0 fw-bold">{{ total_cars }}</div>
+                    </div>
+                    <div class="icon-circle bg-danger-light">
+                        <i class="bi bi-car-front text-danger fa-lg"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-start-danger shadow h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs fw-bold text-danger text-uppercase mb-1">Müsait Araçlar</div>
+                        <div class="h4 mb-0 fw-bold">{{ available_cars }}</div>
+                    </div>
+                    <div class="icon-circle bg-danger-light">
+                        <i class="bi bi-check-circle text-danger fa-lg"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-start-danger shadow h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs fw-bold text-danger text-uppercase mb-1">Toplam Kullanıcı</div>
+                        <div class="h4 mb-0 fw-bold">{{ total_users }}</div>
+                    </div>
+                    <div class="icon-circle bg-danger-light">
+                        <i class="bi bi-people text-danger fa-lg"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-start-danger shadow h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs fw-bold text-danger text-uppercase mb-1">Aktif Rezervasyon</div>
+                        <div class="h4 mb-0 fw-bold">{{ active_reservations }}</div>
+                    </div>
+                    <div class="icon-circle bg-danger-light">
+                        <i class="bi bi-calendar-check text-danger fa-lg"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl-8 col-lg-7 mb-4 h-100">
+        <div class="card shadow">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="m-0 fw-bold text-danger">
+                    <i class="bi bi-graph-up me-2"></i>Son 7 Günün Rezervasyonları
+                </h6>
+                <span class="badge bg-danger">Son 1 Hafta</span>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="reservationChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4 col-lg-5">
+        <div class="card shadow">
+            <div class="card-header">
+                <h6 class="m-0 fw-bold text-danger">
+                    <i class="bi bi-trophy me-2"></i>En Popüler Araçlar
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    {% for car in popular_cars %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-3 border-0">
+                        <div class="d-flex align-items-center">
+                            <div class="icon-circle-small bg-danger-light me-3">
+                                <i class="bi bi-car-front text-danger"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">{{ car.brand }} {{ car.model }}</h6>
+                                <small class="text-muted">{{ car.plate_number }}</small>
+                            </div>
+                        </div>
+                        <span class="badge bg-danger rounded-pill">{{ car.reservation_count }}</span>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-emoji-frown text-muted fa-2x mb-2"></i>
+                        <p class="text-muted mb-0">Henüz rezervasyon yok</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="m-0 fw-bold text-danger">
+                    <i class="bi bi-clock-history me-2"></i>Son Rezervasyonlar
+                </h6>
+                <a href="{% url 'siteadmin_reservations' %}" class="btn btn-sm btn-outline-danger">
+                    Tümünü Gör <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#ID</th>
+                                <th>Araç</th>
+                                <th>Müşteri</th>
+                                <th>Tarih</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reservation in recent_reservations %}
+                            <tr>
+                                <td><span class="badge bg-danger">#{{ reservation.id }}</span></td>
+                                <td>
+                                    <strong>{{ reservation.car.brand }} {{ reservation.car.model }}</strong><br>
+                                    <small class="text-muted">{{ reservation.car.plate_number }}</small>
+                                </td>
+                                <td>{{ reservation.user.username }}</td>
+                                <td>
+                                    <span class="badge bg-light text-dark">{{ reservation.start_date }}</span>
+                                    <i class="bi bi-arrow-right mx-1 text-muted"></i>
+                                    <span class="badge bg-light text-dark">{{ reservation.end_date }}</span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'siteadmin_reservation_detail' reservation.id %}" 
+                                       class="btn btn-sm btn-outline-danger">
+                                        Detay
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4">
+                                    <i class="bi bi-calendar-x text-muted fa-2x mb-2"></i>
+                                    <p class="text-muted mb-0">Henüz rezervasyon yok</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .icon-circle {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .icon-circle-small {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .bg-danger-light {
+        background-color: rgba(220, 53, 69, 0.1);
+    }
+    
+    .bg-success-light {
+        background-color: rgba(25, 135, 84, 0.1);
+    }
+    
+    .bg-warning-light {
+        background-color: rgba(255, 193, 7, 0.1);
+    }
+    
+    .bg-primary-light {
+        background-color: rgba(13, 110, 253, 0.1);
+    }
+    
+    .chart-container {
+        position: relative;
+        height: 250px;
+        width: 100%;
+    }
+</style>
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('reservationChart').getContext('2d');
+        
+        const gradient = ctx.createLinearGradient(0, 0, 0, 250);
+        gradient.addColorStop(0, 'rgba(220, 53, 69, 0.3)');
+        gradient.addColorStop(1, 'rgba(220, 53, 69, 0.05)');
+        
+        const reservationChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: {{ chart_labels|safe }},
+                datasets: [{
+                    label: 'Rezervasyon Sayısı',
+                    data: {{ chart_data|safe }},
+                    borderColor: '#dc3545',
+                    backgroundColor: gradient,
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#dc3545',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointRadius: 6,
+                    pointHoverRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: {
+                            color: '#6c757d',
+                            font: {
+                                size: 12,
+                                family: "'Segoe UI', sans-serif"
+                            }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                        titleColor: '#ffffff',
+                        bodyColor: '#ffffff',
+                        borderColor: '#dc3545',
+                        borderWidth: 1,
+                        cornerRadius: 6,
+                        displayColors: false
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: '#6c757d',
+                            font: {
+                                size: 11
+                            }
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        },
+                        ticks: {
+                            color: '#6c757d',
+                            font: {
+                                size: 11
+                            },
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}
+{% endblock %}

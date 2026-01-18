@@ -1,0 +1,184 @@
+{% extends 'base.html' %} {% block title %}Giriş Yap - Rent A Car{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-center mb-4">
+  <div class="d-inline-flex p-2 border border-danger rounded-pill" role="tablist">
+    <a
+      href="#login"
+      class="btn btn-outline-danger rounded-pill px-4 py-2 active"
+      id="tab-login"
+      data-bs-toggle="tab"
+      data-bs-target="#login"
+      role="tab"
+      aria-controls="login"
+      aria-selected="true"
+    >Giriş Yap</a>
+    <a
+      href="#register"
+      class="btn btn-outline-danger rounded-pill px-4 py-2 ms-2"
+      id="tab-register"
+      data-bs-toggle="tab"
+      data-bs-target="#register"
+      role="tab"
+      aria-controls="register"
+      aria-selected="false"
+    >Kayıt Ol</a>
+  </div>
+</div>
+
+<div class="tab-content">
+  <div
+    class="tab-pane fade show active"
+    id="login"
+    role="tabpanel"
+    aria-labelledby="tab-login"
+  >
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+          <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+              <h3 class="card-title text-center mb-4">Giriş Yap</h3>
+              <form method="post" action="{% url 'login' %}">
+                {% csrf_token %}
+                <div class="mb-3">
+                  <label for="loginName" class="form-label">Kullanıcı Adı</label>
+                  <input type="text" id="loginName" name="username" class="form-control form-control-lg" placeholder="Kullanıcı adınızı girin" />
+                </div>
+
+                <div class="mb-3">
+                  <label for="loginPassword" class="form-label">Şifre</label>
+                  <input type="password" name="password" id="loginPassword" class="form-control form-control-lg" placeholder="Şifrenizi girin" />
+                </div>
+
+                <button type="submit" class="btn btn-danger w-100 py-2 mb-3" style="border-radius: 25px;">
+                  Giriş Yap
+                </button>
+
+                <div class="text-center">
+                  <p class="mb-0">Henüz hesabın yok mu? 
+                    <a href="#" onclick="event.preventDefault(); document.getElementById('tab-register').click();" class="text-danger text-decoration-none fw-bold">Kayıt Ol</a>
+                  </p>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div
+    class="tab-pane fade"
+    id="register"
+    role="tabpanel"
+    aria-labelledby="tab-register"
+  >
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+          <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+              <h3 class="card-title text-center mb-4">Kayıt Ol</h3>
+              <form method="post" action="{% url 'register' %}">
+                {% csrf_token %}
+                
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label for="registerName" class="form-label">Ad</label>
+                    <input type="text" name="first_name" id="registerName" class="form-control form-control-lg" placeholder="Adınız" />
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label for="registerSurname" class="form-label">Soyad</label>
+                    <input type="text" name="last_name" id="registerSurname" class="form-control form-control-lg" placeholder="Soyadınız" />
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="registerUsername" class="form-label">Kullanıcı Adı</label>
+                    <input type="text" name="username" id="registerUsername" class="form-control form-control-lg" placeholder="Kullanıcı adınız" />
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label for="registerEmail" class="form-label">Email Adresi</label>
+                  <input type="email" name="email" id="registerEmail" class="form-control form-control-lg" placeholder="ornek@email.com" />
+                </div>
+
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label for="registerPassword" class="form-label">Şifre</label>
+                    <input type="password" name="password1" id="registerPassword" class="form-control form-control-lg" placeholder="Şifre oluşturun" />
+                  </div>
+
+                  <div class="col-md-6 mb-3">
+                    <label for="registerRepeatPassword" class="form-label">Şifre Tekrar</label>
+                    <input type="password" name="password2" id="registerRepeatPassword" class="form-control form-control-lg" placeholder="Şifreyi tekrar girin" />
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-danger w-100 py-2 mb-3" style="border-radius: 25px;">
+                  Kayıt Ol
+                </button>
+
+                <div class="text-center">
+                  <p class="mb-0">Zaten hesabın var mı? 
+                    <a href="#" onclick="event.preventDefault(); document.getElementById('tab-login').click();" class="text-danger text-decoration-none fw-bold">Giriş Yap</a>
+                  </p>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  @media (max-width: 768px) {
+    .col-md-6, .col-md-8 {
+      padding-left: 15px;
+      padding-right: 15px;
+    }
+    
+    .btn {
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+  }
+  
+  .form-control:focus {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.25);
+  }
+  
+  .card {
+    transition: transform 0.3s ease;
+  }
+  
+  .card:hover {
+    transform: translateY(-5px);
+  }
+</style>
+
+<script>
+  if (window.location.hash) {
+    const hash = window.location.hash.replace('#', '');
+    const tabElement = document.getElementById("tab-" + hash);
+    if (tabElement) {
+      const tabTrigger = new bootstrap.Tab(tabElement);
+      tabTrigger.show();
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const tabLinks = document.querySelectorAll('[data-bs-toggle="tab"]');
+    tabLinks.forEach(link => {
+      link.addEventListener('shown.bs.tab', function(event) {
+        const target = event.target.getAttribute('href');
+        window.location.hash = target;
+      });
+    });
+  });
+</script>
+
+{% endblock %}

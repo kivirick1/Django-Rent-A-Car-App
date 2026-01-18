@@ -1,0 +1,489 @@
+{% extends 'siteadmin/base.html' %}
+
+{% block title %}Rezervasyon Detayı - Yönetici Paneli{% endblock %}
+{% block admin_title %}Rezervasyon Detayı #{{ reservation.id }}{% endblock %}
+
+{% block admin_content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Rezervasyon Bilgileri
+                </h5>
+                <span class="badge bg-light text-dark fs-6">#{{ reservation.id }}</span>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <strong>Rezervasyon Durumu:</strong><br>
+                        {% if reservation.is_ongoing %}
+                        <span class="badge bg-warning text-dark">
+                            <i class="bi bi-clock-history me-1"></i>Devam Ediyor
+                        </span>
+                        {% elif reservation.is_past %}
+                        <span class="badge bg-secondary">
+                            <i class="bi bi-check-circle me-1"></i>Tamamlandı
+                        </span>
+                        {% else %}
+                        <span class="badge bg-success">
+                            <i class="bi bi-calendar-check me-1"></i>Aktif
+                        </span>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong>Toplam Süre:</strong><br>
+                        <span class="badge bg-danger">{{ reservation.duration }} gün</span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong>Başlangıç Tarihi:</strong><br>
+                        <span class="text-primary">{{ reservation.start_date }}</span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong>Bitiş Tarihi:</strong><br>
+                        <span class="text-primary">{{ reservation.end_date }}</span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong>Toplam Ücret:</strong><br>
+                        <span class="text-success fw-bold fs-5">{{ reservation.total_price|floatformat:2 }} TL</span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong>Günlük Ücret:</strong><br>
+                        {{ reservation.car.rent_per_day }} TL/gün
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong>Oluşturulma Tarihi:</strong><br>
+                        {{ reservation.created_at|date:"d.m.Y H:i" }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong>Son Güncelleme:</strong><br>
+                        {{ reservation.updated_at|date:"d.m.Y H:i" }}
+                    </div>
+                    <div class="col-md-12 mb-3">
+                        <strong>Kalan Gün:</strong><br>
+                        {% if reservation.is_ongoing %}
+                            {% if days_left > 0 %}
+                            <span class="badge bg-success">{{ days_left }} gün kaldı</span>
+                            {% elif days_left == 0 %}
+                            <span class="badge bg-warning text-dark">Bugün bitiyor</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ days_left_abs }} gün önce bitti</span>
+                            {% endif %}
+                        {% elif reservation.is_past %}
+                        <span class="badge bg-secondary">{{ days_left_abs }} gün önce bitti</span>
+                        {% else %}
+                        <span class="badge bg-info">{{ days_left }} gün</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow mb-4">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-car-front me-2"></i>
+                    Araç Bilgileri
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-3 text-center mb-3">
+                        {% if reservation.car.image %}
+                        <img src="{{ reservation.car.image }}" 
+                             alt="{{ reservation.car.brand }} {{ reservation.car.model }}" 
+                             class="img-fluid rounded"
+                             style="max-height: 150px;"
+                             onerror="this.style.display='none'">
+                        {% endif %}
+                        {% if not reservation.car.image %}
+                        <div class="bg-light rounded d-flex align-items-center justify-content-center"
+                             style="height: 150px;">
+                            <i class="bi bi-car-front text-muted fa-3x"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-9">
+                        <div class="row">
+                            <div class="col-md-6 mb-2">
+                                <strong>Marka/Model:</strong><br>
+                                {{ reservation.car.brand }} {{ reservation.car.model }}
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong>Plaka:</strong><br>
+                                <span class="badge bg-dark">{{ reservation.car.plate_number }}</span>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong>Yıl:</strong><br>
+                                {{ reservation.car.year }}
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong>Vites:</strong><br>
+                                {% if reservation.car.gear == 'a' %}Otomatik{% else %}Manuel{% endif %}
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong>Günlük Ücret:</strong><br>
+                                {{ reservation.car.rent_per_day }} TL
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong>Durum:</strong><br>
+                                {% if reservation.car.is_available %}
+                                <span class="badge bg-success">Müsait</span>
+                                {% else %}
+                                <span class="badge bg-danger">Müsait Değil</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4 pt-3 border-top">
+                    <div class="btn-group" role="group">
+                        <a href="{% url 'siteadmin_car_edit' reservation.car.id %}" 
+                           class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-pencil me-1"></i>Aracı Düzenle
+                        </a>
+                        <a href="{% url 'siteadmin_cars' %}" 
+                           class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-list-ul me-1"></i>Tüm Araçlar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-person-circle me-2"></i>
+                    Müşteri Bilgileri
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <div class="icon-circle bg-danger-light mx-auto mb-3">
+                        <i class="bi bi-person text-danger fa-2x"></i>
+                    </div>
+                    <h5>{{ reservation.user.username }}</h5>
+                    <p class="text-muted mb-0">{{ reservation.user.email }}</p>
+                </div>
+                
+                <div class="row">
+                    <div class="col-12 mb-2">
+                        <strong>Ad Soyad:</strong><br>
+                        {% if reservation.user.first_name or reservation.user.last_name %}
+                        {{ reservation.user.first_name }} {{ reservation.user.last_name }}
+                        {% else %}
+                        <span class="text-muted">Belirtilmemiş</span>
+                        {% endif %}
+                    </div>
+                    <div class="col-12 mb-2">
+                        <strong>Kayıt Tarihi:</strong><br>
+                        {{ reservation.user.date_joined|date:"d.m.Y H:i" }}
+                    </div>
+                    <div class="col-12 mb-2">
+                        <strong>Son Giriş:</strong><br>
+                        {% if reservation.user.last_login %}
+                        {{ reservation.user.last_login|date:"d.m.Y H:i" }}
+                        {% else %}
+                        <span class="text-muted">Henüz giriş yapmadı</span>
+                        {% endif %}
+                    </div>
+                    <div class="col-12 mb-3">
+                        <strong>Toplam Rezervasyon:</strong><br>
+                        <span class="badge bg-danger">{{ reservation.user.reservation_set.count }}</span>
+                    </div>
+                </div>
+                
+                <div class="mt-4 pt-3 border-top">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'siteadmin_user_edit' reservation.user.id %}" 
+                           class="btn btn-outline-danger">
+                            <i class="bi bi-person-gear me-1"></i>Müşteriyi Düzenle
+                        </a>
+                        <a href="{% url 'siteadmin_reservations' %}?search={{ reservation.user.username }}" 
+                           class="btn btn-outline-danger">
+                            <i class="bi bi-calendar-check me-1"></i>Tüm Rezervasyonları Gör
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-lightning me-2"></i>
+                    Hızlı İşlemler
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <h6 class="border-bottom pb-2">Rezervasyonu Düzenle</h6>
+                    <form method="post" action="{% url 'siteadmin_reservation_edit' reservation.id %}" class="row g-2">
+                        {% csrf_token %}
+                        <div class="col-md-6">
+                            <label class="form-label small">Başlangıç</label>
+                            <input type="date" 
+                                   name="start_date" 
+                                   value="{{ reservation.start_date|date:'Y-m-d' }}"
+                                   class="form-control form-control-sm"
+                                   min="{% now 'Y-m-d' %}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small">Bitiş</label>
+                            <input type="date" 
+                                   name="end_date" 
+                                   value="{{ reservation.end_date|date:'Y-m-d' }}"
+                                   class="form-control form-control-sm"
+                                   min="{% now 'Y-m-d' %}">
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-danger btn-sm w-100 mt-2">
+                                <i class="bi bi-save me-1"></i>Tarihleri Güncelle
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="mt-4">
+                    <h6 class="border-bottom pb-2">Diğer İşlemler</h6>
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-file-earmark-pdf me-1"></i>PDF Fatura Oluştur
+                        </button>
+                        
+                        <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#emailModal">
+                            <i class="bi bi-envelope me-1"></i>Email Gönder
+                        </button>
+                        
+                        <a href="{% url 'siteadmin_reservation_delete' reservation.id %}" 
+                           class="btn btn-outline-danger btn-sm"
+                           onclick="return confirm('Rezervasyonu silmek istediğinizden emin misiniz?')">
+                            <i class="bi bi-trash me-1"></i>Rezervasyonu Sil
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="mt-4 pt-3 border-top">
+                    <a href="{% url 'siteadmin_reservations' %}" class="btn btn-secondary w-100">
+                        <i class="bi bi-arrow-left me-1"></i>Rezervasyon Listesine Dön
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-clock-history me-2"></i>
+                    Aktivite Geçmişi
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-success"></div>
+                        <div class="timeline-content">
+                            <h6 class="mb-1">Rezervasyon Oluşturuldu</h6>
+                            <p class="text-muted mb-0">
+                                {{ reservation.created_at|date:"d.m.Y H:i" }} - 
+                                {{ reservation.user.username }} tarafından
+                            </p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-info"></div>
+                        <div class="timeline-content">
+                            <h6 class="mb-1">Son Güncelleme</h6>
+                            <p class="text-muted mb-0">
+                                {{ reservation.updated_at|date:"d.m.Y H:i" }}
+                            </p>
+                        </div>
+                    </div>
+                    {% if reservation.is_ongoing %}
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-warning"></div>
+                        <div class="timeline-content">
+                            <h6 class="mb-1">Devam Ediyor</h6>
+                            <p class="text-muted mb-0">
+                                {{ reservation.start_date }} tarihinde başladı
+                            </p>
+                        </div>
+                    </div>
+                    {% elif reservation.is_past %}
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-secondary"></div>
+                        <div class="timeline-content">
+                            <h6 class="mb-1">Tamamlandı</h6>
+                            <p class="text-muted mb-0">
+                                {{ reservation.end_date }} tarihinde sona erdi
+                            </p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="emailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-envelope me-2"></i>
+                    Email Gönder
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="emailForm">
+                    <div class="mb-3">
+                        <label class="form-label">Alıcı</label>
+                        <input type="text" class="form-control" value="{{ reservation.user.email }}" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Konu</label>
+                        <input type="text" class="form-control" value="Rezervasyon #{{ reservation.id }} Hakkında">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mesaj</label>
+                        <textarea class="form-control" rows="4" placeholder="Mesajınızı yazın..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-primary" onclick="sendEmail()">
+                    <i class="bi bi-send me-1"></i>Gönder
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .icon-circle {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .bg-success-light {
+        background-color: rgba(25, 135, 84, 0.1);
+    }
+    
+    .timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+    
+    .timeline-item {
+        position: relative;
+        padding-bottom: 20px;
+    }
+    
+    .timeline-marker {
+        position: absolute;
+        left: -30px;
+        top: 0;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 3px solid white;
+        box-shadow: 0 0 0 3px var(--bs-border-color);
+    }
+    
+    .timeline-content {
+        padding-left: 10px;
+    }
+    
+    .timeline-item:not(:last-child)::before {
+        content: '';
+        position: absolute;
+        left: -22px;
+        top: 20px;
+        bottom: 0;
+        width: 2px;
+        background-color: var(--bs-border-color);
+    }
+    
+    .form-control-sm {
+        font-size: 0.875rem;
+        padding: 0.25rem 0.5rem;
+    }
+    
+    .badge {
+        font-size: 0.85rem;
+    }
+    
+    @media (max-width: 768px) {
+        .timeline {
+            padding-left: 20px;
+        }
+        
+        .timeline-marker {
+            left: -20px;
+            width: 15px;
+            height: 15px;
+        }
+        
+        .timeline-item:not(:last-child)::before {
+            left: -14px;
+        }
+    }
+</style>
+
+<script>
+    function sendEmail() {
+        const modal = bootstrap.Modal.getInstance(document.getElementById('emailModal'));
+        alert('Email gönderim özelliği henüz aktif değil. Bu özellik yakında eklenecek.');
+        modal.hide();
+    }
+    
+    document.querySelector('form[action*="admin_reservation_edit"]').addEventListener('submit', function(e) {
+        const startDate = this.querySelector('input[name="start_date"]').value;
+        const endDate = this.querySelector('input[name="end_date"]').value;
+        
+        if (!startDate || !endDate) {
+            e.preventDefault();
+            alert('Lütfen her iki tarihi de seçin.');
+            return;
+        }
+        
+        if (new Date(startDate) > new Date(endDate)) {
+            e.preventDefault();
+            alert('Başlangıç tarihi bitiş tarihinden sonra olamaz.');
+            return;
+        }
+        
+        if (!confirm('Rezervasyon tarihlerini güncellemek istediğinizden emin misiniz?')) {
+            e.preventDefault();
+            return;
+        }
+    });
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        const today = new Date().toISOString().split('T')[0];
+        const dateInputs = document.querySelectorAll('input[type="date"]');
+        
+        dateInputs.forEach(input => {
+            if (!input.min) {
+                input.min = today;
+            }
+        });
+    });
+</script>
+{% endblock %}

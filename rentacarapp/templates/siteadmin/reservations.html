@@ -1,0 +1,226 @@
+{% extends 'siteadmin/base.html' %}
+
+{% block title %}Rezervasyon Yönetimi - Yönetici Paneli{% endblock %}
+{% block admin_title %}Rezervasyon Yönetimi{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0">Rezervasyon Yönetimi</h1>
+        <p class="text-muted mb-0">Tüm rezervasyonları görüntüleyin ve yönetin</p>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card shadow border-start-danger">
+            <div class="card-body">
+                <div class="text-xs fw-bold text-danger text-uppercase mb-1">Toplam Rezervasyon</div>
+                <div class="h5 mb-0 fw-bold">{{ reservations.paginator.count }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow border-start-danger">
+            <div class="card-body">
+                <div class="text-xs fw-bold text-danger text-uppercase mb-1">Aktif Rezervasyon</div>
+                <div class="h5 mb-0 fw-bold">
+                    {% with active=reservations.object_list|dictsort:"is_active"|length %}{{ active }}{% endwith %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow border-start-danger">
+            <div class="card-body">
+                <div class="text-xs fw-bold text-danger text-uppercase mb-1">Bu Ay</div>
+                <div class="h5 mb-0 fw-bold">0</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <form method="get" class="d-flex">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="bi bi-search text-muted"></i>
+                        </span>
+                        <input type="text" 
+                               class="form-control border-start-0" 
+                               name="search" 
+                               value="{{ search_query }}"
+                               placeholder="Araç, müşteri veya plaka ara...">
+                    </div>
+                </form>
+            </div>
+
+            <div class="col-md-6">
+                <div class="d-flex gap-2">
+                    <a href="?status=all{% if search_query %}&search={{ search_query }}{% endif %}" 
+                       class="btn {% if status_filter == 'all' %}btn-danger{% else %}btn-outline-secondary{% endif %}">
+                        Tümü
+                    </a>
+                    <a href="?status=active{% if search_query %}&search={{ search_query }}{% endif %}" 
+                       class="btn {% if status_filter == 'active' %}btn-danger{% else %}btn-outline-secondary{% endif %}">
+                        Aktif
+                    </a>
+                    <a href="?status=past{% if search_query %}&search={{ search_query }}{% endif %}" 
+                       class="btn {% if status_filter == 'past' %}btn-danger{% else %}btn-outline-secondary{% endif %}">
+                        Geçmiş
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>#ID</th>
+                        <th>Araç</th>
+                        <th>Müşteri</th>
+                        <th>Tarih Aralığı</th>
+                        <th>Süre</th>
+                        <th>Toplam Ücret</th>
+                        <th>Durum</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reservation in reservations %}
+                    {% with car=reservation.car %}
+                    <tr>
+                        <td><span class="badge bg-danger">#{{ reservation.id }}</span></td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="icon-circle-small bg-danger-light me-3">
+                                    <i class="bi bi-car-front text-danger"></i>
+                                </div>
+                                <div>
+                                    <strong>{{ car.brand }} {{ car.model }}</strong><br>
+                                    <small class="text-muted">{{ car.plate_number }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="icon-circle-small bg-danger-light me-3">
+                                    <i class="bi bi-person text-danger"></i>
+                                </div>
+                                <div>
+                                    <strong>{{ reservation.user.username }}</strong><br>
+                                    <small class="text-muted">{{ reservation.user.email }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <span class="badge bg-light text-dark mb-1">
+                                    {{ reservation.start_date }}
+                                </span>
+                                <span class="badge bg-light text-dark">
+                                    {{ reservation.end_date }}
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            {% with duration=reservation.duration %}
+                            <span class="badge bg-danger">{{ duration }} gün</span>
+                            {% endwith %}
+                        </td>
+                        <td>
+                            {% with duration=reservation.duration %}
+                            {% with total=car.rent_per_day|floatformat:2|add:"0" %}
+                            {% widthratio car.rent_per_day 1 duration as total_price %}
+                            <strong class="text-success">{{ total_price|floatformat:2 }} TL</strong>
+                            {% endwith %}
+                            {% endwith %}
+                        </td>
+                        <td>
+                            {% if reservation.is_active %}
+                            <span class="badge bg-success">
+                                <i class="bi bi-check-circle me-1"></i>Aktif
+                            </span>
+                            {% else %}
+                            <span class="badge bg-secondary">
+                                <i class="bi bi-clock-history me-1"></i>Tamamlandı
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'siteadmin_reservation_detail' reservation.id %}" 
+                                   class="btn btn-outline-danger">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{% url 'siteadmin_reservation_delete' reservation.id %}" 
+                                   class="btn btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endwith %}
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4">
+                            <i class="bi bi-calendar-x text-muted fa-2x mb-2"></i>
+                            <p class="text-muted mb-0">Henüz rezervasyon bulunmamaktadır</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if reservations.has_other_pages %}
+        <nav aria-label="Sayfalama" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if reservations.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ reservations.previous_page_number }}&status={{ status_filter }}{% if search_query %}&search={{ search_query }}{% endif %}">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                {% endif %}
+
+                {% for i in reservations.paginator.page_range %}
+                    {% if reservations.number == i %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ i }}</span>
+                    </li>
+                    {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ i }}&status={{ status_filter }}{% if search_query %}&search={{ search_query }}{% endif %}">{{ i }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if reservations.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ reservations.next_page_number }}&status={{ status_filter }}{% if search_query %}&search={{ search_query }}{% endif %}">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .reservation-duration {
+        font-weight: 600;
+        color: #198754;
+    }
+</style>
+{% endblock %}

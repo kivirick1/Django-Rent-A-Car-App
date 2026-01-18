@@ -1,0 +1,472 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Yönetici Paneli - Rent A Car{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --danger: #dc3545;
+            --danger-dark: #bb2d3b;
+            --danger-light: #f8d7da;
+            --primary: #0d6efd;
+            --success: #198754;
+            --warning: #ffc107;
+            --gray-100: #f8f9fa;
+            --gray-200: #e9ecef;
+            --gray-800: #343a40;
+        }
+        
+        body {
+            background-color: var(--gray-100);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+        
+        #sidebar {
+            background: linear-gradient(180deg, var(--gray-800) 0%, #212529 100%);
+            min-height: 100vh;
+            width: 250px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            box-shadow: 3px 0 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            min-height: 100vh;
+            transition: margin-left 0.3s ease;
+        }
+        
+        .sidebar-header {
+            padding: 20px 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .nav-link {
+            padding: 12px 20px;
+            margin: 5px 10px;
+            border-radius: 8px;
+            color: rgba(255,255,255,0.8);
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .nav-link:hover {
+            background-color: rgba(255,255,255,0.1);
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        .nav-link.active {
+            background-color: var(--danger);
+            color: white !important;
+            box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+        }
+        
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+        
+        .main-header {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+            border-left: 4px solid var(--danger);
+        }
+        
+        .mobile-navbar {
+            display: none;
+            background: linear-gradient(180deg, var(--gray-800) 0%, #212529 100%);
+            padding: 10px 15px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 999;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .mobile-navbar-brand {
+            color: white;
+            font-weight: 600;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .hamburger-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .hamburger-btn:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+        
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 999;
+        }
+        
+        @media (max-width: 992px) {
+            #sidebar {
+                transform: translateX(-100%);
+                width: 280px;
+            }
+            
+            #sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding-top: 70px;
+            }
+            
+            .mobile-navbar {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            
+            .overlay.show {
+                display: block;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .main-header {
+                padding: 15px;
+                margin-top: 10px;
+            }
+            
+            .main-content {
+                padding: 15px;
+                padding-top: 70px;
+            }
+        }
+        
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid var(--gray-200);
+            padding: 15px 20px;
+            border-radius: 12px 12px 0 0 !important;
+        }
+        
+        .border-start-danger {
+            border-left: 4px solid var(--danger) !important;
+        }
+        
+        .border-start-success {
+            border-left: 4px solid var(--success) !important;
+        }
+        
+        .border-start-warning {
+            border-left: 4px solid var(--warning) !important;
+        }
+        
+        .border-start-primary {
+            border-left: 4px solid var(--primary) !important;
+        }
+        
+        .stat-card .h5 {
+            color: var(--gray-800);
+            font-weight: 700;
+        }
+        
+        .text-xs {
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+        
+        .table th {
+            font-weight: 600;
+            color: var(--gray-800);
+            border-top: none;
+        }
+        
+        .badge-danger {
+            background-color: var(--danger) !important;
+        }
+        
+        .btn-outline-danger {
+            color: var(--danger);
+            border-color: var(--danger);
+        }
+        
+        .btn-outline-danger:hover {
+            background-color: var(--danger);
+            border-color: var(--danger);
+        }
+        
+        .icon-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 250px;
+            width: 100%;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--gray-200);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--danger);
+            border-radius: 4px;
+        }
+        
+        #sidebar {
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+    </style>
+</head>
+<body>
+    <nav class="mobile-navbar">
+        <button class="hamburger-btn" id="hamburgerBtn">
+            <i class="bi bi-list"></i>
+        </button>
+        
+        <a href="{% url 'siteadmin_dashboard' %}" class="mobile-navbar-brand">
+            <img src="{% static 'logo.png' %}" alt="Rent A Car" style="height: 24px;">
+            <span>Yönetici Paneli</span>
+        </a>
+        
+        <div class="dropdown">
+            <button class="btn btn-danger btn-sm rounded-pill px-3 dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                <i class="bi bi-person-circle"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><span class="dropdown-item-text small">{{ request.user.username }}</span></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="{% url 'home' %}"><i class="bi bi-house me-2"></i>Siteye Dön</a></li>
+                <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right me-2"></i>Çıkış Yap</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="overlay" id="overlay"></div>
+
+    <div class="d-flex">
+        <div id="sidebar">
+            <div class="sidebar-header d-none d-lg-block">
+                <img src="{% static 'logo.png' %}" alt="Rent A Car" style="height: 30px; width: 100%; object-fit: contain;">
+                <p class="text-white text-center small mb-0 mt-1">Yönetici Paneli</p>
+            </div>
+            
+            <div class="p-3">
+                <div class="d-flex justify-content-between align-items-center mb-3 d-lg-none">
+                    <h5 class="text-white mb-0">Menü</h5>
+                    <button class="hamburger-btn close-sidebar">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+                
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'siteadmin_dashboard' %}active{% endif %}" 
+                           href="{% url 'siteadmin_dashboard' %}">
+                            <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name in 'siteadmin_cars,siteadmin_car_add,siteadmin_car_edit' %}active{% endif %}" 
+                           href="{% url 'siteadmin_cars' %}">
+                            <i class="bi bi-car-front me-2"></i>Araç Yönetimi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name in 'siteadmin_users,siteadmin_user_edit' %}active{% endif %}" 
+                           href="{% url 'siteadmin_users' %}">
+                            <i class="bi bi-people me-2"></i>Kullanıcılar
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name in 'siteadmin_reservations,siteadmin_reservation_detail' %}active{% endif %}" 
+                           href="{% url 'siteadmin_reservations' %}">
+                            <i class="bi bi-calendar-check me-2"></i>Rezervasyonlar
+                        </a>
+                    </li>
+                    <li class="nav-item mt-4 d-lg-none">
+                        <a class="nav-link" href="{% url 'home' %}">
+                            <i class="bi bi-house me-2"></i>Siteye Dön
+                        </a>
+                    </li>
+                    <li class="nav-item d-lg-none">
+                        <a class="nav-link" href="{% url 'logout' %}">
+                            <i class="bi bi-box-arrow-right me-2"></i>Çıkış Yap
+                        </a>
+                    </li>
+                </ul>
+                
+                <div class="d-none d-lg-block">
+                    <div class="nav flex-column mt-4">
+                        <a class="nav-link" href="{% url 'home' %}">
+                            <i class="bi bi-house me-2"></i>Siteye Dön
+                        </a>
+                        <a class="nav-link" href="{% url 'logout' %}">
+                            <i class="bi bi-box-arrow-right me-2"></i>Çıkış Yap
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content flex-grow-1">
+            <div class="main-header d-none d-lg-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-1">{% block admin_title %}{% endblock %}</h1>
+                    <p class="text-muted mb-0 small">{% now "d F Y" %}</p>
+                </div>
+                <div class="d-flex align-items-center">
+                    <div class="me-3">
+                        <span class="text-muted">Hoş geldin,</span>
+                        <strong class="text-danger ms-1">{{ request.user.username }}</strong>
+                    </div>
+                    <div class="dropdown">
+                        <button class="btn btn-danger btn-sm rounded-pill px-3 dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle me-1"></i> Profil
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'home' %}"><i class="bi bi-house me-2"></i>Siteye Dön</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right me-2"></i>Çıkış Yap</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-lg-none mb-4">
+                <h1 class="h4 mb-2">{% block admin_title_mobile %}{% endblock %}</h1>
+                <p class="text-muted small mb-0">{% now "d F Y" %}</p>
+            </div>
+
+            {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    <i class="bi {% if message.tags == 'success' %}bi-check-circle{% elif message.tags == 'error' %}bi-x-circle{% else %}bi-info-circle{% endif %} me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="container-fluid px-0">
+                {% block admin_content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    {% block extra_js %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.getElementById('sidebar');
+            const hamburgerBtn = document.getElementById('hamburgerBtn');
+            const overlay = document.getElementById('overlay');
+            const closeSidebarBtns = document.querySelectorAll('.close-sidebar');
+            const mainContent = document.querySelector('.main-content');
+            
+            function toggleSidebar() {
+                sidebar.classList.toggle('show');
+                overlay.classList.toggle('show');
+                document.body.style.overflow = sidebar.classList.contains('show') ? 'hidden' : '';
+            }
+            
+            if (hamburgerBtn) {
+                hamburgerBtn.addEventListener('click', toggleSidebar);
+            }
+            
+            if (overlay) {
+                overlay.addEventListener('click', toggleSidebar);
+            }
+            
+            closeSidebarBtns.forEach(btn => {
+                btn.addEventListener('click', toggleSidebar);
+            });
+            
+            if (window.innerWidth < 992) {
+                const sidebarLinks = sidebar.querySelectorAll('.nav-link');
+                sidebarLinks.forEach(link => {
+                    link.addEventListener('click', toggleSidebar);
+                });
+            }
+            
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && sidebar.classList.contains('show')) {
+                    toggleSidebar();
+                }
+            });
+            
+            window.addEventListener('resize', function() {
+                if (window.innerWidth >= 992 && sidebar.classList.contains('show')) {
+                    sidebar.classList.remove('show');
+                    overlay.classList.remove('show');
+                    document.body.style.overflow = '';
+                }
+            });
+            
+            const currentPath = window.location.pathname;
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                if (link.getAttribute('href') === currentPath) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+    {% endblock %}
+</body>
+</html>

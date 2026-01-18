@@ -1,0 +1,84 @@
+{% extends 'siteadmin/base.html' %}
+
+{% block title %}Araç Sil - Yönetici Paneli{% endblock %}
+{% block admin_title %}Araç Sil{% endblock %}
+
+{% block admin_content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Araç Silme Onayı
+                </h5>
+            </div>
+            <div class="card-body text-center py-5">
+                <div class="mb-4">
+                    <i class="bi bi-trash text-danger" style="font-size: 4rem;"></i>
+                </div>
+                
+                <h4 class="mb-3">Emin misiniz?</h4>
+                
+                <div class="alert alert-warning mb-4">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>{{ car.brand }} {{ car.model }}</strong> ({{ car.plate_number }}) aracını silmek üzeresiniz.
+                    Bu işlem geri alınamaz!
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row text-start">
+                            <div class="col-md-6 mb-2">
+                                <strong>Plaka:</strong> {{ car.plate_number }}
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong>Marka/Model:</strong> {{ car.brand }} {{ car.model }}
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong>Yıl:</strong> {{ car.year }}
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong>Vites:</strong> {% if car.gear == 'a' %}Otomatik{% else %}Manuel{% endif %}
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong>Günlük Ücret:</strong> {{ car.rent_per_day }} TL
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong>Durum:</strong> 
+                                {% if car.is_available %}
+                                <span class="badge bg-success">Müsait</span>
+                                {% else %}
+                                <span class="badge bg-danger">Müsait Değil</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% with reservations=car.reservation_set.count %}
+                {% if reservations > 0 %}
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-octagon me-2"></i>
+                    Bu aracın <strong>{{ reservations }}</strong> adet aktif rezervasyonu bulunmaktadır.
+                    Aracı sildiğinizde tüm rezervasyonlar da silinecektir!
+                </div>
+                {% endif %}
+                {% endwith %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{% url 'siteadmin_cars' %}" class="btn btn-secondary px-4">
+                            <i class="bi bi-x-circle me-1"></i>İptal
+                        </a>
+                        <button type="submit" class="btn btn-danger px-4">
+                            <i class="bi bi-trash me-1"></i>Evet, Sil
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

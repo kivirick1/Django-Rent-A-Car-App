@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Anasayfa - Rent A Car{% endblock %}
+
+{% block content %}
+<div class="hero-section bg-danger text-white p-5 mb-5">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-6">
+        <h1 class="display-4 fw-bold mb-3">Hoş Geldiniz!</h1>
+        <p class="lead mb-4">Yolculuğa çıkmaya hazır mısın? Size en uygun aracı bulalım :)</p>
+        <a href="#arac-listesi" class="btn btn-light btn-lg px-4 py-2 rounded-pill">
+          Araçları İncele <i class="bi bi-arrow-down ms-2"></i>
+        </a>
+      </div>
+      <div class="col-lg-6 text-center">
+        <img src="{% static 'hero-car.png' %}" alt="Car" class="img-fluid" style="max-height: 300px;">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container mb-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-body p-4">
+          <h3 class="text-center mb-4">Araç Ara</h3>
+          <form method="get" action="{% url 'home' %}" class="row g-3">
+            <div class="col-md-5">
+              <label for="start_date" class="form-label fw-bold">Alış Tarihi</label>
+              <input type="date" 
+                     class="form-control form-control-lg" 
+                     id="start_date" 
+                     name="start_date" 
+                     value="{{ selected_start }}"
+                     min="{{ default_start }}"
+                     required>
+            </div>
+            
+            <div class="col-md-5">
+              <label for="end_date" class="form-label fw-bold">Teslim Tarihi</label>
+              <input type="date" 
+                     class="form-control form-control-lg" 
+                     id="end_date" 
+                     name="end_date" 
+                     value="{{ selected_end }}"
+                     min="{{ selected_start }}"
+                     required>
+            </div>
+            
+            <div class="col-md-2 d-flex align-items-end">
+              <button type="submit" class="btn btn-danger btn-lg w-100 py-3 rounded-3">
+                <i class="bi bi-search me-2"></i>Ara
+              </button>
+            </div>
+          </form>
+          
+          <script>
+            document.getElementById('start_date').addEventListener('change', function() {
+              const startDate = this.value;
+              const endDateInput = document.getElementById('end_date');
+              endDateInput.min = startDate;
+              
+              if (endDateInput.value < startDate) {
+                const nextDay = new Date(startDate);
+                nextDay.setDate(nextDay.getDate() + 1);
+                endDateInput.value = nextDay.toISOString().split('T')[0];
+              }
+            });
+          </script>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container" id="arac-listesi">
+  <h2 class="text-center mb-5">Müsait Araçlar</h2>
+  
+  {% if cars %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+      {% for car in cars %}
+      <div class="col">
+        <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden">
+          {% if car.image %}
+          <img src="{{ car.image }}" 
+               class="card-img-top" 
+               alt="{{ car.brand }} {{ car.model }}" 
+               style="height: 200px; object-fit: cover;"
+               onerror="this.onerror=null; this.style.display='none'; this.parentNode.innerHTML='<div class=\'bg-light d-flex align-items-center justify-content-center\' style=\'height: 200px;\'><i class=\'bi bi-car-front text-muted\' style=\'font-size: 4rem;\'></i></div>'">
+          {% else %}
+          <div class="bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+              <i class="bi bi-car-front text-muted" style="font-size: 4rem;"></i>
+          </div>
+          {% endif %}
+          
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <h5 class="card-title mb-0">{{ car.brand }} {{ car.model }}</h5>
+              <span class="badge bg-danger">{{ car.year }}</span>
+            </div>
+            
+            <h6 class="card-subtitle mb-3 text-muted">
+              <i class="bi bi-tag me-1"></i> {{ car.plate_number }}
+            </h6>
+            
+            <ul class="list-unstyled mb-4">
+              <li class="mb-2">
+                <i class="bi bi-gear me-2"></i>
+                <strong>Vites:</strong> 
+                {% if car.gear == 'a' %}Otomatik{% else %}Manuel{% endif %}
+              </li>
+              <li class="mb-2">
+                <i class="bi bi-calendar-check me-2"></i>
+                <strong>Kiralama:</strong> 
+                {{ selected_start }} - {{ selected_end }}
+              </li>
+              <li>
+                <i class="bi bi-cash-coin me-2"></i>
+                <strong>Günlük:</strong> 
+                <span class="text-danger fw-bold">{{ car.rent_per_day }} TL</span>
+              </li>
+            </ul>
+            
+            {% if request.user.is_authenticated %}
+            <a href="{% url 'make_reservation' car.id %}?start_date={{ selected_start }}&end_date={{ selected_end }}" 
+               class="btn btn-danger w-100 rounded-pill py-2">
+              <i class="bi bi-calendar-plus me-2"></i>Rezervasyon Yap
+            </a>
+            {% else %}
+            <button type="button" 
+                    class="btn btn-outline-danger w-100 rounded-pill py-2"
+                    data-bs-toggle="modal" 
+                    data-bs-target="#loginModal">
+              <i class="bi bi-lock me-2"></i>Giriş Yaparak Rezervasyon Yap
+            </button>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center py-5">
+      <div class="mb-4">
+        <i class="bi bi-emoji-frown text-muted" style="font-size: 4rem;"></i>
+      </div>
+      <h3 class="text-muted mb-3">Üzgünüz 😔</h3>
+      <p class="text-muted mb-4">Seçtiğiniz tarihlerde müsait aracımız bulunmamaktadır.</p>
+      <a href="{% url 'home' %}" class="btn btn-danger btn-lg rounded-pill px-4">
+        <i class="bi bi-arrow-clockwise me-2"></i>Tüm Araçları Göster
+      </a>
+    </div>
+  {% endif %}
+</div>
+
+{% if not request.user.is_authenticated %}
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="loginModalLabel">Giriş Yap</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p>Rezervasyon yapmak için giriş yapmalısınız.</p>
+        <div class="d-grid gap-2">
+          <a href="{% url 'login' %}" class="btn btn-danger">Giriş Yap</a>
+          <a href="{% url 'register' %}" class="btn btn-outline-danger">Hesap Oluştur</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<style>
+  .hero-section {
+    background: linear-gradient(135deg, #dc3545 0%, #bb2d3b 100%);
+    border-radius: 30px;
+  }
+  
+  .card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+  }
+  
+  .badge {
+    font-size: 0.9rem;
+    padding: 0.5em 1em;
+  }
+  
+  @media (max-width: 768px) {
+    .hero-section {
+      padding: 3rem 1rem !important;
+      text-align: center;
+    }
+    
+    .hero-section h1 {
+      font-size: 2.5rem;
+    }
+  }
+</style>
+{% endblock %}

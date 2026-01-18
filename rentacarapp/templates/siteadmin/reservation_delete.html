@@ -1,0 +1,190 @@
+{% extends 'siteadmin/base.html' %}
+
+{% block title %}Rezervasyon Sil - Yönetici Paneli{% endblock %}
+{% block admin_title %}Rezervasyon Sil{% endblock %}
+
+{% block admin_content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-trash me-2"></i>
+                    Yönetici Rezervasyon Silme
+                </h5>
+            </div>
+            
+            <div class="card-body">
+                <div class="alert alert-danger">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="bi bi-exclamation-octagon-fill fs-4"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="alert-heading">Yönetici Silme İşlemi</h6>
+                            <p class="mb-0">
+                                Bu işlem bir rezervasyonu kalıcı olarak silecektir. 
+                                <strong>Devam eden rezervasyonlar dahil</strong> tüm rezervasyonları silebilirsiniz.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h6 class="mb-0">Silinecek Rezervasyon Detayları</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <strong>Rezervasyon ID:</strong><br>
+                                <span class="badge bg-dark">#{{ reservation.id }}</span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong>Durum:</strong><br>
+                                {% if reservation.is_ongoing %}
+                                <span class="badge bg-warning text-dark">
+                                    <i class="bi bi-clock-history me-1"></i>Devam Ediyor
+                                </span>
+                                {% elif reservation.is_past %}
+                                <span class="badge bg-secondary">Tamamlandı</span>
+                                {% else %}
+                                <span class="badge bg-success">Aktif</span>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong>Müşteri:</strong><br>
+                                {{ reservation.user.username }}<br>
+                                <small class="text-muted">{{ reservation.user.email }}</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong>Araç:</strong><br>
+                                {{ reservation.car.brand }} {{ reservation.car.model }}<br>
+                                <small class="text-muted">{{ reservation.car.plate_number }}</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong>Tarih Aralığı:</strong><br>
+                                {{ reservation.start_date }} - {{ reservation.end_date }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong>Süre ve Ücret:</strong><br>
+                                {{ reservation.duration }} gün / {{ reservation.total_price|floatformat:2 }} TL
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong>Oluşturulma:</strong><br>
+                                {{ reservation.created_at|date:"d.m.Y H:i" }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong>Son Güncelleme:</strong><br>
+                                {{ reservation.updated_at|date:"d.m.Y H:i" }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h6 class="mb-0">Müşteri Bilgileri</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 mb-2">
+                                <strong>Kullanıcı Adı:</strong><br>
+                                {{ reservation.user.username }}
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <strong>Email:</strong><br>
+                                {{ reservation.user.email }}
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <strong>Ad Soyad:</strong><br>
+                                {{ reservation.user.first_name }} {{ reservation.user.last_name }}
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <strong>Kayıt Tarihi:</strong><br>
+                                {{ reservation.user.date_joined|date:"d.m.Y" }}
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <strong>Son Giriş:</strong><br>
+                                {% if reservation.user.last_login %}
+                                {{ reservation.user.last_login|date:"d.m.Y H:i" }}
+                                {% else %}
+                                <span class="text-muted">Henüz yok</span>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <strong>Toplam Rezervasyon:</strong><br>
+                                {{ reservation.user.reservation_set.count }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label for="delete_reason" class="form-label fw-bold">
+                            <i class="bi bi-chat-text me-1"></i>
+                            Silme Nedeni (Opsiyonel)
+                        </label>
+                        <textarea class="form-control" 
+                                  id="delete_reason" 
+                                  name="delete_reason" 
+                                  rows="3"
+                                  placeholder="Rezervasyonu neden sildiğinizi belirtin..."></textarea>
+                        <small class="text-muted">Bu bilgi sadece yönetici kayıtlarında saklanacaktır.</small>
+                    </div>
+                    
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" 
+                               type="checkbox" 
+                               id="notify_user" 
+                               name="notify_user" 
+                               checked>
+                        <label class="form-check-label" for="notify_user">
+                            <i class="bi bi-envelope me-1"></i>
+                            Müşteriye email ile bildirim gönder
+                        </label>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                        <a href="{% url 'siteadmin_reservation_detail' reservation.id %}" 
+                           class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>Geri Dön
+                        </a>
+                        
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'siteadmin_reservations' %}" 
+                               class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-1"></i>İptal
+                            </a>
+                            <button type="submit" 
+                                    class="btn btn-danger"
+                                    onclick="return confirm('Rezervasyonu silmek istediğinizden emin misiniz?\\n\\nBu işlem geri alınamaz!')">
+                                <i class="bi bi-trash3 me-1"></i>Rezervasyonu Sil
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control:focus {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.25);
+    }
+    
+    .form-check-input:checked {
+        background-color: #dc3545;
+        border-color: #dc3545;
+    }
+    
+    .card {
+        border-radius: 10px;
+    }
+</style>
+{% endblock %}
